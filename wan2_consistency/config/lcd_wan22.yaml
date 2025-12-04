@@ -1,0 +1,44 @@
+# Base model and IO
+base_model: "Wan2.2/your-model-id"          # HF repo ID or local path for Wan2.2
+revision: null                               # Optional model revision
+output_dir: "output/wan2.2-lcd"              # Where LoRA checkpoints will be saved
+
+# Data
+train_csv: "data/train.csv"                  # CSV with columns: video_path,prompt
+sample_fps: 8
+sample_frames: 16
+sample_size: [320, 512]                      # H, W
+
+# Distillation / noise
+num_train_timesteps: 1000                    # Teacher diffusion timesteps (matches Wan2.2 scheduler)
+num_ddim_timesteps: 50                       # DDIM substeps used by the teacher
+distill_topk: 4                              # Steps to roll back per LCD target (k)
+high_noise_range: [600, 999]                 # Inclusive range for the high-noise expert
+low_noise_range: [0, 399]                    # Inclusive range for the low-noise expert
+w_min: 5.0                                   # Guidance sampling lower bound
+w_max: 15.0                                  # Guidance sampling upper bound
+timestep_scaling_factor: 10.0                # LCD boundary scaling (see paper)
+prediction_type: "epsilon"                   # Teacher prediction type
+
+# LoRA
+lora_rank: 32
+lora_alpha: 32
+lora_dropout: 0.0
+unet_replace_modules: ["UNet3DConditionModel"]   # Change if Wan2.2 uses a different UNet class name
+
+# Training
+train_batch_size: 1
+learning_rate: 1.0e-4
+adam_beta1: 0.9
+adam_beta2: 0.999
+adam_weight_decay: 0.0
+adam_epsilon: 1.0e-8
+max_train_steps: 10000
+gradient_accumulation_steps: 1
+mixed_precision: "bf16"                      # ["no", "fp16", "bf16"]
+seed: 42
+
+# Logging / checkpoints
+checkpoint_every: 1000
+save_dtype: "float32"                        # LoRA save dtype
+log_every: 10
